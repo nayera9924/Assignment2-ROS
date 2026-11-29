@@ -25,6 +25,10 @@ endif()
 
 install(
   DIRECTORY urdf launch meshes worlds config
+  launch
+  urdf
+  config
+  worlds
   DESTINATION share/${PROJECT_NAME}
 )
 
