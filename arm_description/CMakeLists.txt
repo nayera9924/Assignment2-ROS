@@ -29,7 +29,13 @@ install(
   urdf
   config
   worlds
+  rviz
   DESTINATION share/${PROJECT_NAME}
+)
+
+install(PROGRAMS
+  arm_trajectory_publisher.py
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 ament_package()
