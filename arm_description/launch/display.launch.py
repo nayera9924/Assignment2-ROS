@@ -1,45 +1,12 @@
-# def generate_launch_description():
-
-#     pkg_path = get_package_share_directory('arm_description')
-
-#     urdf_file = os.path.join(
-#         pkg_path,
-#         'urdf',
-#         'robot.urdf'
-#     )
-
-#     with open(urdf_file, 'r') as file:
-#         robot_description = file.read()
-
-#     return LaunchDescription([
-
-#         Node(
-#             package='robot_state_publisher',
-#             executable='robot_state_publisher',
-#             parameters=[{
-#                 'robot_description': robot_description
-#             }]
-#         ),
-
-#         Node(
-#             package='joint_state_publisher_gui',
-#             executable='joint_state_publisher_gui'
-#         ),
-
-#         Node(
-#             package='rviz2',
-#             executable='rviz2'
-#         )
-#     ])
-
 import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, TimerAction
-from launch.substitutions import PathJoinSubstitution
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, TimerAction
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+
 
 def generate_launch_description():
     pkg_path = get_package_share_directory('arm_description')
@@ -54,6 +21,18 @@ def generate_launch_description():
     robot_description = robot_description.replace(
         '/home/maria-magdy/ros2_ws/install/arm_description/share/arm_description/config/controllers.yaml',
         controllers_path,
+    )
+
+    serial_port_arg = DeclareLaunchArgument(
+        'serial_port',
+        default_value='/dev/ttyACM0',
+        description='Serial port connected to Arduino',
+    )
+
+    baudrate_arg = DeclareLaunchArgument(
+        'baudrate',
+        default_value='115200',
+        description='Serial baudrate for Arduino communication',
     )
 
     gazebo = ExecuteProcess(
@@ -132,7 +111,19 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}],
     )
 
+    serial_bridge_node = Node(
+        package='arm_description',
+        executable='trajectory_to_serial.py',
+        output='screen',
+        parameters=[{
+            'port': LaunchConfiguration('serial_port'),
+            'baudrate': LaunchConfiguration('baudrate'),
+        }],
+    )
+
     return LaunchDescription([
+        serial_port_arg,
+        baudrate_arg,
         gazebo,
         gz_bridge,
         robot_state_publisher,
@@ -140,4 +131,5 @@ def generate_launch_description():
         jsb_spawner,
         arm_spawner,
         rviz,
+        serial_bridge_node,
     ])

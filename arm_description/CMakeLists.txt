@@ -35,6 +35,7 @@ install(
 
 install(PROGRAMS
   arm_trajectory_publisher.py
+  trajectory_to_serial.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
